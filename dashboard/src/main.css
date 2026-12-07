@@ -1,0 +1,76 @@
+:root {
+  --ink: #141414;
+  --muted: #5f5f5f;
+  --line: #141414;
+  --soft-line: #d4d4d4;
+  --highlight: #ffe66d;
+  --warning: #ad4e00;
+  --mono:
+    ui-monospace, 'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 1.25rem;
+  font: 14px/1.5 var(--mono);
+  color: var(--ink);
+  background: #fff;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.panel-title {
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panel-body {
+  padding: 0.75rem;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+  padding: 0.3rem 0.7rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--highlight);
+}
+
+button.active {
+  color: #fff;
+  background: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid #1d5fa7;
+  outline-offset: -3px;
+}
+
+.leaflet-container {
+  font-family: var(--mono);
+}

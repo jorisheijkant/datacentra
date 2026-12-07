@@ -1,27 +1,25 @@
-"""Settings shared by all scripts."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 SITES_CSV = DATA / "datacenters.csv"
-SCENES_DIR = DATA / "imagery"          # one GeoTIFF per site per year
-OUTPUT_DIR = DATA / "output"           # change maps, previews, GeoJSON
+SCENES_DIR = DATA / "imagery"
+OUTPUT_DIR = DATA / "output"
 OVERRIDES_JSON = ROOT / "variables" / "scene_overrides.json"
+EXCLUDED_SITES_JSON = ROOT / "variables" / "excluded_sites.json"
 
 STAC_URL = "https://api.satellietdataportaal.nl/v2/stac"
 YEARS = [2021, 2022, 2023, 2024, 2025]
 
-# Square area around each site: half the side length, in metres.
 DEFAULT_HALF_SIZE_M = 1000
-HALF_SIZE_M = {"3": 1250, "4": 1500}   # these two have imprecise coordinates
+HALF_SIZE_M = {"3": 1250, "4": 1500}
 
-RESOLUTION_M = 0.5                     # LEVIR-CD, which the model was trained on, is 0.5 m
-TILE_MATRIX = 13                       # RD New WMTS level, 0.42 m/pixel
-MIN_COVERAGE = 0.98                    # share of the area a scene date must fill
-MAX_SCENE_CLOUD = 30                   # percent, as reported for the whole scene
-PREFERRED_MONTHS = [5, 6, 7, 8, 9, 4]  # best first; the rest rank lower
+RESOLUTION_M = 0.5
+TILE_MATRIX = 13
+MIN_COVERAGE = 0.98
+MAX_SCENE_CLOUD = 30
+PREFERRED_MONTHS = [5, 6, 7, 8, 9, 4]
 
-# ChangeFormer
 CF_REPO = "https://github.com/wgcban/ChangeFormer"
 CF_COMMIT = "afd1b7ed640aa265a2c730de958416ae7356a2f9"
 CF_DIR = DATA / "ChangeFormer"
@@ -35,4 +33,4 @@ PATCH = 256
 STRIDE = 128
 BATCH = 8
 THRESHOLD = 0.5
-MIN_CHANGE_M2 = 200                    # smaller blobs are mostly noise
+MIN_CHANGE_M2 = 200

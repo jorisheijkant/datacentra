@@ -1,9 +1,10 @@
-"""ChangeFormerV6 inference on image pairs of any size."""
 import sys
 
-import numpy as np
 import torch
+from tqdm import tqdm
 
+from functions.patches import (create_blend_weight, cut_patches, list_patch_corners,
+                               pad_image, to_tensor)
 from variables import config
 
 
@@ -14,45 +15,33 @@ class ChangeDetector:
         from models.ChangeFormer import ChangeFormerV6
 
         self.model = ChangeFormerV6(embed_dim=256)
-        # The checkpoint is a pickle with numpy scalars; it comes from the authors' release.
+        # WARNING: weights_only=False unpickles the file; only load the authors' release.
         state = torch.load(config.CHECKPOINT, map_location="cpu", weights_only=False)
         self.model.load_state_dict(state["model_G_state_dict"])
         self.model.to(self.device).eval()
 
-    def _tensor(self, rgb):
-        t = torch.from_numpy(rgb.copy()).permute(2, 0, 1).float() / 255
-        return (t - 0.5) / 0.5
-
     @torch.inference_mode()
     def predict(self, before, after):
-        """Change probability per pixel for two aligned HxWx3 uint8 images.
+        height, width = before.shape[:2]
+        margin = config.PATCH - config.STRIDE
+        first, second = to_tensor(pad_image(before)), to_tensor(pad_image(after))
+        weight = create_blend_weight()
+        total = torch.zeros(first.shape[1:])
+        norm = torch.zeros(first.shape[1:])
+        corners = list_patch_corners(*first.shape[1:])
 
-        Runs on overlapping patches and blends them, to avoid seams at patch edges.
-        """
-        size, stride = config.PATCH, config.STRIDE
-        h, w = before.shape[:2]
-        # mirror-pad so every real pixel is also seen away from a patch border
-        pad = size - stride
-        ph = pad + (-(h + pad) % stride) + pad
-        pw = pad + (-(w + pad) % stride) + pad
-        widths = ((pad, ph - pad), (pad, pw - pad), (0, 0))
-        a = self._tensor(np.pad(before, widths, mode="reflect"))
-        b = self._tensor(np.pad(after, widths, mode="reflect"))
+        starts = range(0, len(corners), config.BATCH)
+        for start in tqdm(starts, desc="Comparing images", unit="batch", leave=False):
+            batch = corners[start:start + config.BATCH]
+            probabilities = self._predict_batch(cut_patches(first, batch),
+                                                cut_patches(second, batch))
+            for (y, x), probability in zip(batch, probabilities):
+                total[y:y + config.PATCH, x:x + config.PATCH] += probability * weight
+                norm[y:y + config.PATCH, x:x + config.PATCH] += weight
 
-        ramp = torch.hann_window(size, periodic=False).clamp_min(1e-3)
-        weight = torch.outer(ramp, ramp)
-        total = torch.zeros(a.shape[1:])
-        norm = torch.zeros(a.shape[1:])
+        blended = total / norm.clamp_min(1e-6)
+        return blended[margin:margin + height, margin:margin + width].numpy()
 
-        spots = [(y, x) for y in range(0, a.shape[1] - size + 1, stride)
-                 for x in range(0, a.shape[2] - size + 1, stride)]
-        for i in range(0, len(spots), config.BATCH):
-            chunk = spots[i:i + config.BATCH]
-            xa = torch.stack([a[:, y:y + size, x:x + size] for y, x in chunk]).to(self.device)
-            xb = torch.stack([b[:, y:y + size, x:x + size] for y, x in chunk]).to(self.device)
-            probs = self.model(xa, xb)[-1].softmax(1)[:, 1].cpu()
-            for (y, x), p in zip(chunk, probs):
-                total[y:y + size, x:x + size] += p * weight
-                norm[y:y + size, x:x + size] += weight
-
-        return (total / norm.clamp_min(1e-6))[pad:pad + h, pad:pad + w].numpy()
+    def _predict_batch(self, before, after):
+        output = self.model(before.to(self.device), after.to(self.device))[-1]
+        return output.softmax(1)[:, 1].cpu()

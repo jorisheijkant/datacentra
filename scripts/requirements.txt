@@ -1,0 +1,13 @@
+einops
+numpy
+opencv-python
+pillow
+pyproj
+python-dotenv
+rasterio
+requests
+scipy
+shapely
+timm
+torch
+tqdm

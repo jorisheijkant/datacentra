@@ -1,44 +1,28 @@
-# dashboard
+# Dashboard
 
-This template should help get you started developing with Vue 3 in Vite.
+Local research tool to check the detected changes against the satellite images.
 
-## Recommended IDE Setup
+## Running
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+Run the analysis in `../scripts` first, then:
 
 ```sh
-yarn
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
+yarn install
 yarn dev
 ```
 
-### Compile and Minify for Production
+`yarn dev` links `../scripts/data/output` to `public/results`. Settings are in `.env.example`.
 
-```sh
-yarn build
-```
+## Structure
 
-### Lint with [ESLint](https://eslint.org/)
+- `src/services/resultsSource.js`: the only place that knows where results come from.
+- `src/services/overviewMap.js`, `siteMap.js`: the only places that use Leaflet.
+- `src/utils/imageQuality.js`: when an image gets a warning.
 
-```sh
-yarn lint
-```
+The site view is drawn in RD New metres, the grid of the images, so outlines line up exactly.
+
+`src/components/InfoText.vue` explains the method to users. It repeats settings from `../scripts/variables/config.py`, so update both together.
+
+## Before publishing
+
+`yarn build` copies the linked satellite images into `dist/`. Check the Satellietdataportaal licence terms before sharing that folder.
